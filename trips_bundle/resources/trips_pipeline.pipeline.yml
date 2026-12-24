@@ -1,0 +1,11 @@
+resources:
+  pipelines:
+    trips_pipeline:
+      name: trips_pipeline_${bundle.target}
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/transformations/**

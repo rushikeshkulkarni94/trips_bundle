@@ -1,0 +1,36 @@
+# Trips bundle: one pipeline and one job, deployed to dev, staging and prod
+bundle:
+  name: trips_bundle
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog to write to
+    default: workspace
+  schema:
+    description: Schema to write to, set per target below
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-a23a4591-e271.cloud.databricks.com
+    variables:
+      schema: trips_dev
+
+  staging:
+    workspace:
+      host: https://dbc-a23a4591-e271.cloud.databricks.com
+    variables:
+      schema: trips_staging
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-a23a4591-e271.cloud.databricks.com
+      root_path: /Workspace/Users/rushirvk94@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: trips_prod
