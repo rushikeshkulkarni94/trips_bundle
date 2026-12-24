@@ -1,0 +1,31 @@
+name: Deploy trips_bundle
+
+# Pull request to main -> deploy and run in staging
+# Push or merge to main -> deploy and run in prod
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: trips-bundle-deploy
+
+env:
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+  TARGET: ${{ github.event_name == 'push' && 'prod' || 'staging' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trips_bundle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle validate -t $TARGET
+      - run: databricks bundle deploy -t $TARGET
+      - run: databricks bundle run trips_job -t $TARGET
